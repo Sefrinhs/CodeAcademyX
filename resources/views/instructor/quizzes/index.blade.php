@@ -63,15 +63,38 @@
                                     </td>
 
                                     <td class="text-end">
-                                        <a href="{{ route('instructor.quizzes.questions', [
-                                                'course'  => $course->id,
-                                                'section' => $section->id,
-                                                'quiz'    => $quiz->id
-                                            ]) }}"
-                                           class="btn btn-sm btn-info">
-                                            <i class="bi bi-list-ul"></i>
-                                            Kelola Soal
-                                        </a>
+                                        <div class="d-inline-flex gap-1">
+                                            <a href="{{ route('instructor.quizzes.questions', [
+                                                    'course'  => $course->id,
+                                                    'section' => $section->id,
+                                                    'quiz'    => $quiz->id
+                                                ]) }}"
+                                               class="btn btn-sm btn-info">
+                                                <i class="bi bi-list-ul"></i>
+                                                Kelola Soal
+                                            </a>
+                                            <a href="{{ route('instructor.quizzes.edit', [
+                                                    'course'  => $course->id,
+                                                    'section' => $section->id,
+                                                    'quiz'    => $quiz->id
+                                                ]) }}"
+                                               class="btn btn-sm btn-outline-secondary">
+                                                <i class="bi bi-pencil"></i> Edit
+                                            </a>
+                                            <form action="{{ route('instructor.quizzes.destroy', [
+                                                    'course'  => $course->id,
+                                                    'section' => $section->id,
+                                                    'quiz'    => $quiz->id
+                                                ]) }}"
+                                                  method="POST"
+                                                  onsubmit="return confirm('Hapus quiz ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach

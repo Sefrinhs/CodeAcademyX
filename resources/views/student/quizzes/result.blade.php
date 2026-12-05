@@ -18,6 +18,10 @@
             </div>
         </div>
 
+        <p class="small text-muted mb-3">
+            Benar {{ $attempt->total_correct }} dari {{ $attempt->total_questions }} soal
+        </p>
+
         {{-- PASS/FAIL MESSAGE --}}
         @if($attempt->status === 'passed')
             <p class="text-success text-center mb-4 fw-semibold">
@@ -30,7 +34,10 @@
         @endif
 
         {{-- ACTIONS --}}
-        <div class="text-center mt-4">
+        <div class="text-center mt-4 d-flex justify-content-center gap-2">
+            <a href="{{ route('quizzes.take', [$course->id, $quiz->id]) }}" class="btn btn-primary">
+                Coba Lagi
+            </a>
             <a href="{{ route('courses.show', $course->id) }}" class="btn btn-outline-light">
                 Kembali ke Course
             </a>

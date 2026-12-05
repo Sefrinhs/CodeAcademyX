@@ -65,6 +65,19 @@ class MidtransService
         ];
     }
 
+    public function parseNotification(): object
+    {
+        $notif = new \Midtrans\Notification();
+
+        return (object) [
+            'order_id'           => $notif->order_id,
+            'transaction_status' => $notif->transaction_status,
+            'payment_type'       => $notif->payment_type,
+            'fraud_status'       => $notif->fraud_status ?? null,
+            'gross_amount'       => $notif->gross_amount ?? null,
+        ];
+    }
+
     public function handleNotification()
     {
         // opsional nanti kalau mau rapihin notif di sini

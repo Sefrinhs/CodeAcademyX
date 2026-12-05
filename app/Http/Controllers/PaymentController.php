@@ -158,8 +158,8 @@ class PaymentController extends Controller
     public function notification(Request $request)
     {
         try {
-            // Baca notifikasi langsung dari Midtrans SDK
-            $notif = new \Midtrans\Notification();
+            // Baca notifikasi dari Midtrans SDK melalui MidtransService
+            $notif = $this->midtrans->parseNotification();
 
             $orderId           = $notif->order_id;
             $transactionStatus = $notif->transaction_status;

@@ -50,6 +50,11 @@ class PartnershipRequestController extends Controller
         return redirect()->route('partnerships.index')->with('ok','Pengajuan tersimpan.');
     }
 
+    public function show(PartnershipRequest $partnership)
+    {
+        return view('partnerships.show', compact('partnership'));
+    }
+
     public function edit(PartnershipRequest $partnership)
     {
         return view('partnerships.edit', compact('partnership'));
@@ -83,9 +88,9 @@ class PartnershipRequestController extends Controller
         return back()->with('ok','Pengajuan dihapus.');
     }
 
-    // public function download(PartnershipRequest $partnership)
-    // {
-    //     abort_unless($partnership->proposal_file && Storage::disk('public')->exists($partnership->proposal_file), 404);
-    //     return Storage::disk('public')->download($partnership->proposal_file);
-    // }
+    public function download(PartnershipRequest $partnership)
+    {
+        abort_unless($partnership->proposal_file && Storage::disk('public')->exists($partnership->proposal_file), 404);
+        return Storage::disk('public')->download($partnership->proposal_file);
+    }
 }

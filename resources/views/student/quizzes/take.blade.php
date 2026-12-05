@@ -11,14 +11,13 @@
             <h2 class="cx-quiz-title mb-1">{{ $quiz->title }}</h2>
             <p class="cx-quiz-subtitle mb-0">
                 Course: {{ $course->title }}<br>
-                Passing score: <span class="text-info">{{ $quiz->passing_score }}%</span>
-                @if($quiz->duration_minutes)
-                    • Durasi: <span class="text-warning">{{ $quiz->duration_minutes }} menit</span>
+                Passing score: <span class="text-info">{{ $quiz->passing_score ?? 70 }}%</span>
+                @if($quiz->time_limit)
+                    • Durasi: <span class="text-warning">{{ $quiz->time_limit }} menit</span>
                 @endif
             </p>
         </div>
 
-        {{-- (Opsional) badge info --}}
         <span class="badge rounded-pill bg-primary-subtle text-primary">
             Quiz Attempt
         </span>
@@ -33,8 +32,8 @@
                 <ul class="mb-0 small text-muted">
                     <li>Pilih <strong>1 jawaban</strong> yang paling benar untuk setiap soal.</li>
                     <li>Gunakan tombol <strong>"Kirim Jawaban"</strong> di bawah setelah kamu selesai.</li>
-                    @if($quiz->duration_minutes)
-                        <li>Perhatikan durasi: <strong>{{ $quiz->duration_minutes }} menit</strong>.</li>
+                    @if($quiz->time_limit)
+                        <li>Perhatikan durasi: <strong>{{ $quiz->time_limit }} menit</strong>.</li>
                     @endif
                 </ul>
             </div>
@@ -43,7 +42,7 @@
 
     {{-- FORM QUIZ --}}
     <form
-        action="{{ route('student.quizzes.submit', [$course->id, $quiz->id]) }}"
+        action="{{ route('quizzes.submit', [$course->id, $quiz->id]) }}"
         method="POST"
     >
         @csrf
@@ -56,14 +55,14 @@
                 </div>
 
                 <div class="cx-answer-list mt-3">
-                    @foreach($question->answers as $answer)
+                    @foreach($question->options as $option)
                         <label class="cx-answer-item">
                             <input
                                 type="radio"
                                 name="answers[{{ $question->id }}]"
-                                value="{{ $answer->id }}"
+                                value="{{ $option->id }}"
                             >
-                            <span>{{ $answer->answer_text }}</span>
+                            <span>{{ $option->option_text }}</span>
                         </label>
                     @endforeach
                 </div>

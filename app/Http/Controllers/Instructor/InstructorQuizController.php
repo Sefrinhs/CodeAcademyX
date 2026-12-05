@@ -75,7 +75,7 @@ class InstructorQuizController extends Controller
 
         // Quiz selalu nempel ke lesson → pilih lesson di section ini
         $lessons = $section->lessons()
-            ->orderBy('position')
+            ->orderBy('sort_order')
             ->get();
 
         return view('instructor.quizzes.create', [
@@ -95,9 +95,10 @@ class InstructorQuizController extends Controller
         $this->authorizeCourseAndSection($course, $section);
 
         $data = $request->validate([
-            'lesson_id'   => ['required', 'exists:course_lessons,id'],
-            'title'       => ['required', 'string', 'max:255'],
-            'time_limit'  => ['nullable', 'integer', 'min:1'], // menit
+            'lesson_id'     => ['required', 'exists:course_lessons,id'],
+            'title'         => ['required', 'string', 'max:255'],
+            'time_limit'    => ['nullable', 'integer', 'min:1'], // menit
+            'passing_score' => ['nullable', 'integer', 'min:0', 'max:100'],
         ]);
 
         // Pastikan lesson benar-benar milik section ini
@@ -107,9 +108,10 @@ class InstructorQuizController extends Controller
         }
 
         Quiz::create([
-            'lesson_id'  => $lesson->id,
-            'title'      => $data['title'],
-            'time_limit' => $data['time_limit'] ?? null,
+            'lesson_id'     => $lesson->id,
+            'title'         => $data['title'],
+            'time_limit'    => $data['time_limit'] ?? null,
+            'passing_score' => $data['passing_score'] ?? 70,
         ]);
 
         return redirect()
@@ -128,7 +130,7 @@ class InstructorQuizController extends Controller
         $this->ensureQuizBelongsToSection($section, $quiz);
 
         $lessons = $section->lessons()
-            ->orderBy('position')
+            ->orderBy('sort_order')
             ->get();
 
         return view('instructor.quizzes.edit', [
@@ -145,9 +147,10 @@ class InstructorQuizController extends Controller
         $this->ensureQuizBelongsToSection($section, $quiz);
 
         $data = $request->validate([
-            'lesson_id'  => ['required', 'exists:course_lessons,id'],
-            'title'      => ['required', 'string', 'max:255'],
-            'time_limit' => ['nullable', 'integer', 'min:1'],
+            'lesson_id'     => ['required', 'exists:course_lessons,id'],
+            'title'         => ['required', 'string', 'max:255'],
+            'time_limit'    => ['nullable', 'integer', 'min:1'],
+            'passing_score' => ['nullable', 'integer', 'min:0', 'max:100'],
         ]);
 
         $lesson = CourseLesson::findOrFail($data['lesson_id']);
@@ -156,9 +159,10 @@ class InstructorQuizController extends Controller
         }
 
         $quiz->update([
-            'lesson_id'  => $lesson->id,
-            'title'      => $data['title'],
-            'time_limit' => $data['time_limit'] ?? null,
+            'lesson_id'     => $lesson->id,
+            'title'         => $data['title'],
+            'time_limit'    => $data['time_limit'] ?? null,
+            'passing_score' => $data['passing_score'] ?? $quiz->passing_score ?? 70,
         ]);
 
         return redirect()

@@ -25,7 +25,7 @@ class StudentQuizController extends Controller
                 ->with('error', 'Anda belum terdaftar di course ini.');
         }
 
-        $questions = $quiz->questions()->with('answers')->get();
+        $questions = $quiz->questions()->with('options')->get();
 
         return view('student.quizzes.take', compact('course', 'quiz', 'questions'));
     }
@@ -35,7 +35,16 @@ class StudentQuizController extends Controller
      */
     public function submit(Request $request, Course $course, Quiz $quiz)
     {
-        $questions = $quiz->questions()->with('answers')->get();
+        $isEnrolled = $course->enrollments()
+            ->where('user_id', Auth::id())
+            ->exists();
+
+        if (! $isEnrolled) {
+            return redirect()->route('courses.show', $course->id)
+                ->with('error', 'Anda belum terdaftar di course ini.');
+        }
+
+        $questions = $quiz->questions()->with('options')->get();
         $answers = $request->input('answers', []);
 
         $total = $questions->count();
@@ -45,7 +54,7 @@ class StudentQuizController extends Controller
             $selected = $answers[$question->id] ?? null;
 
             if ($selected) {
-                $isCorrect = $question->answers()
+                $isCorrect = $question->options()
                     ->where('id', $selected)
                     ->where('is_correct', true)
                     ->exists();
@@ -60,7 +69,8 @@ class StudentQuizController extends Controller
         $score = $total > 0 ? round(($correct / $total) * 100) : 0;
 
         // Evaluate lulus atau gagal
-        $status = $score >= $quiz->passing_score ? 'passed' : 'failed';
+        $passingScore = $quiz->passing_score ?? 70;
+        $status = $score >= $passingScore ? 'passed' : 'failed';
 
         // Simpan attempt
         $attempt = QuizAttempt::create([
@@ -108,7 +118,7 @@ class StudentQuizController extends Controller
         }
 
         return redirect()
-            ->route('student.quizzes.result', [$course->id, $quiz->id, $attempt->id]);
+            ->route('quizzes.result', [$course->id, $quiz->id, $attempt->id]);
     }
 
     /**
@@ -116,6 +126,10 @@ class StudentQuizController extends Controller
      */
     public function result(Course $course, Quiz $quiz, QuizAttempt $attempt)
     {
+        if ($attempt->user_id !== Auth::id() || $attempt->quiz_id !== $quiz->id) {
+            abort(403);
+        }
+
         return view('student.quizzes.result', compact('course', 'quiz', 'attempt'));
     }
 }

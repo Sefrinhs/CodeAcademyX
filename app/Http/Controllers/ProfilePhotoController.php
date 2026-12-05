@@ -30,4 +30,3 @@ class ProfilePhotoController extends Controller
         return back()->with('status', 'Foto profil berhasil diperbarui.');
     }
 }
-w

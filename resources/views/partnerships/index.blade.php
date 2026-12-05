@@ -60,4 +60,25 @@
       <td class="text-end">
         <a href="{{ route('partnerships.edit',$row) }}" class="btn btn-sm btn-outline-primary">Edit</a>
         <form action="{{ route('partnerships.destroy',$row) }}" method="post" class="d-inline"
-              onsubmit="return confirm('Hapus
+              onsubmit="return confirm('Hapus pengajuan ini?')">
+          @csrf
+          @method('DELETE')
+          <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+        </form>
+      </td>
+    </tr>
+  @empty
+    <tr>
+      <td colspan="8" class="text-center text-muted py-4">Belum ada pengajuan kerjasama.</td>
+    </tr>
+  @endforelse
+  </tbody>
+</table>
+</div>
+
+@if($q->hasPages())
+  <div class="mt-3">
+    {{ $q->links() }}
+  </div>
+@endif
+@endsection

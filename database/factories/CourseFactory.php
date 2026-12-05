@@ -21,7 +21,7 @@ class CourseFactory extends Factory
             'title' => $this->faker->sentence(),
             'description' => $this->faker->paragraph(),
             'price' => 100000,
-            'status' => 'approved',
+            'status' => 'published',
         ];
     }
 }
